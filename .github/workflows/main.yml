@@ -21,8 +21,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install Gradle 8.9
         run: |
@@ -34,10 +39,8 @@ jobs:
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
           sdkmanager --version
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Build APK
+      - name: Build MAXTUBE APK
         run: gradle assembleDebug
 
       - name: Upload APK
@@ -45,3 +48,4 @@ jobs:
         with:
           name: MAXTUBE-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
